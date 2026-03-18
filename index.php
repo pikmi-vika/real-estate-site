@@ -1,74 +1,68 @@
 <?php
-require_once "functions.php";
-require_once "House.php";
-require_once "data/houses.php";
+require_once 'ContactInformation.php';
+require_once 'functions.php';
 
-$location = "Lviv, Ukraine";
+// --- GET логіка ---
+$housesCount = 3;
+
+if (isset($_GET['houses'])) {
+    $housesCount = $_GET['houses'] + 3;
+}
+
+$houses = getHouses($housesCount);
+
+// --- POST логіка ---
+$contact = null;
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $contact = new ContactInformation(
+        $_POST['name'],
+        $_POST['email'],
+        $_POST['message']
+    );
+}
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
-<title>Real Estate</title>
-<link rel="stylesheet" href="css/style.css">
+    <title>Real Estate</title>
 </head>
-
 <body>
 
-<h1>Real Estate Website</h1>
+<h1>Real Estate</h1>
 
-<!-- ABOUT BLOCK FROM PHP -->
-<?php
-echo getAboutBlock();
-?>
+<h2>Houses</h2>
 
-<h2>Available Houses</h2>
+<?php foreach ($houses as $house): ?>
+    <div style="border:1px solid black; margin:10px; padding:10px;">
+        <h3><?= $house['title'] ?></h3>
+        <p>Price: <?= $house['price'] ?></p>
+    </div>
+<?php endforeach; ?>
 
-<div class="houses">
+<a href="?houses=<?= $housesCount ?>">
+    <button>Показати більше</button>
+</a>
 
-<?php
-foreach($houses as $house){
+<hr>
 
-$discount = getDiscount();
+<h2>Contact Me</h2>
 
-echo "<div class='house'>";
-echo "<img src='{$house->image}' width='250'>";
-echo "<h3>{$house->name}</h3>";
-echo "<p>Address: {$house->address}</p>";
-echo "<p>Bedrooms: {$house->bedrooms}</p>";
-echo "<p>Bathrooms: {$house->bathrooms}</p>";
-echo "<p>Phone: {$house->phone}</p>";
+<form method="POST">
+    <input type="text" name="name" placeholder="Name" required><br><br>
+    <input type="email" name="email" placeholder="Email" required><br><br>
+    <textarea name="message" placeholder="Message" required></textarea><br><br>
+    
+    <button type="submit">Send</button>
+</form>
 
-if($discount > 0){
-
-$newPrice = $house->price - ($house->price * $discount / 100);
-
-echo "<p class='old-price'>$ {$house->price}</p>";
-echo "<p class='new-price'>$ $newPrice (-$discount%)</p>";
-
-}else{
-
-echo "<p>$ {$house->price}</p>";
-
-}
-
-echo "</div>";
-}
-?>
-
-</div>
-
-<footer>
-
-<div class="footer-left">
-<?php echo $location; ?>
-</div>
-
-<div class="footer-right">
-© <?php echo date("Y"); ?>
-</div>
-
-</footer>
+<?php if ($contact): ?>
+    <h3>Submitted Data:</h3>
+    <pre>
+<?php print_r($contact); ?>
+    </pre>
+<?php endif; ?>
 
 </body>
 </html>
