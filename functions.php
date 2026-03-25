@@ -43,4 +43,27 @@ function getAverageLength($data) {
     return round($totalLength / $count, 2);
 }
 
+function saveContactToDatabase($conn, $name, $email, $birthDate, $message) {
+    $name = mysqli_real_escape_string($conn, $name);
+    $email = mysqli_real_escape_string($conn, $email);
+    $birthDate = mysqli_real_escape_string($conn, $birthDate);
+    $message = mysqli_real_escape_string($conn, $message);
+
+    $sql = "INSERT INTO contacts (name, email, birth_date, message)
+            VALUES ('$name', '$email', '$birthDate', '$message')";
+
+    return mysqli_query($conn, $sql);
+}
+
+function getHousesFromDatabase($conn, $limit = 3) {
+    $limit = (int)$limit;
+
+    if ($limit < 3) {
+        $limit = 3;
+    }
+
+    $sql = "SELECT * FROM houses LIMIT $limit";
+    return mysqli_query($conn, $sql);
+}
+
 ?>

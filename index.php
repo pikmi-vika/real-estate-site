@@ -1,7 +1,6 @@
 <?php
+require_once "db.php";
 require_once "functions.php";
-require_once "House.php";
-require_once "data/houses.php";
 require_once "ContactInformation.php";
 
 $location = "Rivne, Ukraine";
@@ -32,7 +31,6 @@ if ($housesToShow < 3) {
 // POST: обробка форми
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    // кнопка очистити форму
     if (isset($_POST["clear_form"])) {
         $name = "";
         $email = "";
@@ -45,7 +43,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $focusFirstField = true;
     }
 
-    // кнопка відправити
     if (isset($_POST["submit_form"])) {
         $name = trim($_POST["name"]);
         $email = trim($_POST["email"]);
@@ -66,10 +63,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $message
             ]);
 
-            $successMessage = "Форму успішно оброблено.";
+            if (saveContactToDatabase($conn, $name, $email, $birthDate, $message)) {
+                $successMessage = "Дані успішно збережено в базу даних.";
+            } else {
+                $errorMessage = "Помилка збереження в БД: " . mysqli_error($conn);
+            }
         }
     }
 }
+
+$housesResult = getHousesFromDatabase($conn, $housesToShow);
 ?>
 
 <!DOCTYPE html>
@@ -89,28 +92,31 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <div class="houses">
 <?php
-for ($i = 0; $i < $housesToShow && $i < count($houses); $i++) {
+if ($housesResult && mysqli_num_rows($housesResult) > 0) {
+    while ($house = mysqli_fetch_assoc($housesResult)) {
 
-    $house = $houses[$i];
-    $discount = getDiscount();
+        $discount = getDiscount();
 
-    echo "<div class='house'>";
-    echo "<img src='{$house->image}' width='250'>";
-    echo "<h3>{$house->name}</h3>";
-    echo "<p>Address: {$house->address}</p>";
-    echo "<p>Bedrooms: {$house->bedrooms}</p>";
-    echo "<p>Bathrooms: {$house->bathrooms}</p>";
-    echo "<p>Phone: {$house->phone}</p>";
+        echo "<div class='house'>";
+        echo "<img src='{$house['image']}' width='250'>";
+        echo "<h3>{$house['name']}</h3>";
+        echo "<p>Address: {$house['address']}</p>";
+        echo "<p>Bedrooms: {$house['bedrooms']}</p>";
+        echo "<p>Bathrooms: {$house['bathrooms']}</p>";
+        echo "<p>Phone: {$house['phone']}</p>";
 
-    if ($discount > 0) {
-        $newPrice = $house->price - ($house->price * $discount / 100);
-        echo "<p class='old-price'>$ {$house->price}</p>";
-        echo "<p class='new-price'>$ " . round($newPrice, 2) . " (-$discount%)</p>";
-    } else {
-        echo "<p>$ {$house->price}</p>";
+        if ($discount > 0) {
+            $newPrice = $house['price'] - ($house['price'] * $discount / 100);
+            echo "<p class='old-price'>$ {$house['price']}</p>";
+            echo "<p class='new-price'>$ " . round($newPrice, 2) . " (-$discount%)</p>";
+        } else {
+            echo "<p>$ {$house['price']}</p>";
+        }
+
+        echo "</div>";
     }
-
-    echo "</div>";
+} else {
+    echo "<p>Будинки не знайдено.</p>";
 }
 ?>
 </div>
