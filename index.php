@@ -4,7 +4,7 @@ require_once "House.php";
 require_once "data/houses.php";
 require_once "ContactInformation.php";
 
-$location = "Lviv, Ukraine";
+$location = "Rivne, Ukraine";
 
 $contact = null;
 $errorMessage = "";
